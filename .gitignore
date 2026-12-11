@@ -31,7 +31,9 @@ backend/instance/
 *.pyc
 .env
 
+
 # Database files
 *.db
 *.sqlite
 *.sqlite3
+
