@@ -23,11 +23,17 @@ def create_app():
 
     # Allow React Vite frontend in development
     CORS(
-        app,
-        resources={
-            r"/api/*": {"origins": ["http://localhost:5173", "http://127.0.0.1:5173"]}
-        },
-    )
+    app,
+    resources={
+        r"/api/*": {
+            "origins": [
+                "http://localhost:5173",
+                "http://127.0.0.1:5173",
+                "https://skillbridgeai-ymp3.vercel.app"
+            ]
+        }
+    },
+)
 
     app.teardown_appcontext(close_db)
 

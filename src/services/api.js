@@ -1,6 +1,7 @@
 // Centralized HTTP helper for talking to the Python Flask API.
 
 const TOKEN_STORAGE_KEY = 'skillgap_auth_token';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
 export function getStoredToken() {
   return localStorage.getItem(TOKEN_STORAGE_KEY);
@@ -24,7 +25,7 @@ export async function apiRequest(path, options = {}) {
     ...(options.headers || {}),
   };
 
-  const response = await fetch(path, {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
     headers,
   });
