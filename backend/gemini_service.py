@@ -70,6 +70,7 @@ def _call_gemini(system_instruction, prompt, response_mime_type=None, max_output
         return None, _classify_api_error(exc)
 
 
+
 def generate_career_chat_reply(student_context, question, recent_history=None):
     """
     Generate personalized career guidance from Gemini AI using the student's
@@ -84,12 +85,25 @@ def generate_career_chat_reply(student_context, question, recent_history=None):
     )
 
     history_lines = []
+
     if isinstance(recent_history, list):
         for turn in recent_history[-6:]:
-            role = "Student" if turn.get("sender") == "user" else "Assistant"
-            text = (turn.get("text") or "").strip()
-            if text:
-                history_lines.append(f"{role}: {text[:400]}")
+            if not isinstance(turn, dict):
+                continue
+
+            sender = turn.get("sender", "")
+            message_text = turn.get("text", "")
+
+            if not isinstance(message_text, str):
+                continue
+
+            message_text = message_text.strip()
+
+            if not message_text:
+                continue
+
+            role = "Student" if sender == "user" else "Assistant"
+            history_lines.append(f"{role}: {message_text[:400]}")
 
     history_block = "\n".join(history_lines) if history_lines else "None"
 
@@ -100,6 +114,7 @@ def generate_career_chat_reply(student_context, question, recent_history=None):
     )
 
     return _call_gemini(system_instruction, prompt, max_output_tokens=650)
+
 
 
 def analyze_resume_with_ai(resume_text, target_role, detected_skills, missing_skills):
