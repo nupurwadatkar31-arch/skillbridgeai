@@ -61,8 +61,20 @@ def _call_gemini(system_instruction, prompt, response_mime_type=None, max_output
             config=types.GenerateContentConfig(**config_kwargs),
         )
         text = (getattr(response, "text", None) or "").strip()
+
+        finish_reason = None
+        try:
+            if response.candidates:
+                finish_reason = str(response.candidates[0].finish_reason)
+        except (AttributeError, IndexError, TypeError):
+            pass
+
         if not text:
-            return None, "Gemini returned an empty response."
+            return None, f"Gemini returned an empty response. Finish reason: {finish_reason}"
+
+        if finish_reason and "MAX_TOKENS" in finish_reason.upper():
+            return text, "Gemini reached its response token limit."
+
         return text, None
     except errors.APIError as exc:
         return None, _classify_api_error(exc)
